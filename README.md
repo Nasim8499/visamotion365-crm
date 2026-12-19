@@ -16,3 +16,18 @@ Next.js (App Router) + PostgreSQL (Drizzle ORM) + Tailwind CSS.
 - Application statuses are only ever changed manually by authorised staff; submission/decision statuses require recorded evidence. Nothing is auto-submitted or auto-approved.
 
 Persist `.storage/` (volume) in production and set `AUTH_SECRET`.
+
+## Deployment (Vercel + Supabase)
+
+Live: https://visamotion365-crm.vercel.app — repo: https://github.com/Nasim8499/visamotion365-crm
+
+- The project is linked to the Vercel Git integration: every push to `main` builds and deploys.
+- Database: Supabase Postgres provisioned through the Vercel Marketplace. The integration injects
+  `POSTGRES_URL` (pooled), `POSTGRES_URL_NON_POOLING`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`.
+  `src/db/index.ts` accepts `DATABASE_URL` or any of those, and strips libpq `sslmode` hints before
+  configuring TLS on the pool.
+- `npm run build` runs `node scripts/migrate.mjs` first, so the schema in `drizzle/` is applied on every
+  deployment (idempotent). Run `npm run migrate` manually if you prefer.
+- `AUTH_SECRET` is set in the Vercel project (production + preview) and signs the time-limited document URLs.
+- Serverless hosts cannot persist `./.storage`. On Vercel the private vault writes to `/tmp/.storage`
+  (ephemeral). Attach object storage before using the document vault in production.
