@@ -4,7 +4,14 @@ import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 import { ALLOWED_EXT, MAX_FILE_BYTES } from "@/lib/constants";
 
 /** Private storage root — NOT inside /public, so files can only be served through the authenticated file route. */
-export const STORAGE_ROOT = path.join(process.cwd(), ".storage");
+/**
+ * Private storage root — NOT inside /public, so files can only be served through the
+ * authenticated file route. On serverless hosts only /tmp is writable, so that is used
+ * there (see DEPLOY notes: attach object storage for durable files).
+ */
+export const STORAGE_ROOT =
+  process.env.STORAGE_DIR ??
+  (process.env.VERCEL ? path.join("/tmp", ".storage") : path.join(process.cwd(), ".storage"));
 
 let secretCache: string | null = null;
 function secret(): string {
